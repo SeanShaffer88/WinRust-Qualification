@@ -18,23 +18,23 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: SeanShaffer88/WinRust
-          ref: a32d22a038bafb216b8465d81254b82544b0310c
+          ref: 446e298e3b072e054a0a1acb366b373b6f33e55b
           path: source
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
           submodules: false
           lfs: false
       - name: Verify source identity and runner
         run: |
-          if ((git rev-parse HEAD) -ne 'a32d22a038bafb216b8465d81254b82544b0310c') { throw 'Wrong candidate SHA' }
-          if ((git rev-parse 'HEAD^') -ne '423dbf5715fe8022a3c79423094f72c93256e0ec') { throw 'Wrong parent SHA' }
-          if ((git rev-parse 'HEAD^{tree}') -ne 'ce785d50a99c695a5dcdabdc11da4ff33de0532b') { throw 'Wrong candidate tree' }
-          if ((git rev-parse 'HEAD~2') -ne '6485d497fda8bf7fe9e43aaeaf872ed45bb4b738') { throw 'Wrong upstream base' }
+          if ((git rev-parse HEAD) -ne '446e298e3b072e054a0a1acb366b373b6f33e55b') { throw 'Wrong candidate SHA' }
+          if ((git rev-parse 'HEAD^') -ne 'a32d22a038bafb216b8465d81254b82544b0310c') { throw 'Wrong parent SHA' }
+          if ((git rev-parse 'HEAD^{tree}') -ne '48c26773a7c9d4d09f171eef8b6f2ac10241c431') { throw 'Wrong candidate tree' }
+          if ((git rev-parse 'HEAD~3') -ne '6485d497fda8bf7fe9e43aaeaf872ed45bb4b738') { throw 'Wrong upstream base' }
           $expected = @('plugins/topbar/src/clock.rs','plugins/topbar/src/geometry.rs','plugins/topbar/src/second/clock_width.rs','plugins/topbar/src/second/layout.rs','plugins/topbar/src/second/mod.rs','plugins/topbar/src/second/second_tests.rs','plugins/topbar/src/settings/clock_format.rs')
-          $diff = @(git diff --name-only 'HEAD~2' HEAD)
+          $diff = @(git diff --name-only 'HEAD~3' HEAD)
           if ($diff.Count -ne $expected.Count -or @(Compare-Object $expected $diff -CaseSensitive).Count) { throw 'Unexpected product diff' }
           if ((Get-FileHash -LiteralPath Cargo.lock).Hash -ne 'AE8718057B8334355FF3D90E7E4EC4B146405A04EF2ACF08A4FB08F8C0301A95') { throw 'Wrong Cargo lock' }
-          git diff --check 'HEAD~2' HEAD
+          git diff --check 'HEAD~3' HEAD
           if ($LASTEXITCODE) { throw 'Invalid diff' }
           if (git status --porcelain) { throw 'Source checkout is dirty' }
           if ($env:RUNNER_ARCH -ne 'X64') { throw 'Expected GitHub-hosted Windows x64' }
@@ -67,6 +67,6 @@ jobs:
           if ($LASTEXITCODE) { throw 'Upstream checks failed' }
       - name: Verify tracked source remained unchanged
         run: |
-          if ((git rev-parse HEAD) -ne 'a32d22a038bafb216b8465d81254b82544b0310c') { throw 'HEAD changed during qualification' }
+          if ((git rev-parse HEAD) -ne '446e298e3b072e054a0a1acb366b373b6f33e55b') { throw 'HEAD changed during qualification' }
           git diff --exit-code HEAD --
           if ($LASTEXITCODE) { throw 'Build/test altered tracked source' }
