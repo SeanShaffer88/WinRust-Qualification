@@ -1,6 +1,6 @@
 # WinRust Qualification
 
-Public, test-only GitHub-hosted Windows qualification of an exact public WinRust contribution: [WinRust issue #3821](https://github.com/HuhDept/WinRust/issues/3821).
+Public, test-only GitHub-hosted Windows qualification of an exact public WinRust contribution: [WinRust issue #4398](https://github.com/HuhDept/WinRust/issues/4398).
 
 This repository has one manually dispatched, read-only workflow. It uses no private source, secrets, deployment, retained build artifacts, releases, or user data. Results cover hosted Windows build/test, not a physical Windows desktop. This is an independent contributor's qualification repository, not an official WinRust project.
 

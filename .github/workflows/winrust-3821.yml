@@ -1,4 +1,4 @@
-name: WinRust 3821 x64 qualification
+name: WinRust 4398 x64 clock qualification
 on: workflow_dispatch
 permissions:
   contents: read
@@ -8,6 +8,7 @@ jobs:
     timeout-minutes: 60
     env:
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_BUILD_JOBS: 2
     defaults:
       run:
         shell: pwsh
@@ -17,21 +18,23 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: SeanShaffer88/WinRust
-          ref: 80565669d4fc8386c6743f33c2e52ecf2a97afbf
+          ref: a32d22a038bafb216b8465d81254b82544b0310c
           path: source
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
           submodules: false
           lfs: false
       - name: Verify source identity and runner
         run: |
-          if ((git rev-parse HEAD) -ne '80565669d4fc8386c6743f33c2e52ecf2a97afbf') { throw 'Wrong candidate SHA' }
-          if ((git rev-parse 'HEAD^') -ne 'e7394c41cc27a62f561fa2b0e1cc656bdfaac386') { throw 'Wrong parent SHA' }
-          if ((git rev-parse 'HEAD^{tree}') -ne '57f1725c71ff6e71ce9030cf880b7d5f6a086a6a') { throw 'Wrong candidate tree' }
-          if ((git rev-parse 'HEAD:common/src/shortcuts/mod.rs') -ne 'dc4037f2624088aaffe208f88a93e1578446e7e0') { throw 'Wrong changed blob' }
-          $diff = @(git diff --name-only 'HEAD^' HEAD)
-          if ($diff.Count -ne 1 -or $diff[0] -ne 'common/src/shortcuts/mod.rs') { throw 'Unexpected product diff' }
-          git diff --check 'HEAD^' HEAD
+          if ((git rev-parse HEAD) -ne 'a32d22a038bafb216b8465d81254b82544b0310c') { throw 'Wrong candidate SHA' }
+          if ((git rev-parse 'HEAD^') -ne '423dbf5715fe8022a3c79423094f72c93256e0ec') { throw 'Wrong parent SHA' }
+          if ((git rev-parse 'HEAD^{tree}') -ne 'ce785d50a99c695a5dcdabdc11da4ff33de0532b') { throw 'Wrong candidate tree' }
+          if ((git rev-parse 'HEAD~2') -ne '6485d497fda8bf7fe9e43aaeaf872ed45bb4b738') { throw 'Wrong upstream base' }
+          $expected = @('plugins/topbar/src/clock.rs','plugins/topbar/src/geometry.rs','plugins/topbar/src/second/clock_width.rs','plugins/topbar/src/second/layout.rs','plugins/topbar/src/second/mod.rs','plugins/topbar/src/second/second_tests.rs','plugins/topbar/src/settings/clock_format.rs')
+          $diff = @(git diff --name-only 'HEAD~2' HEAD)
+          if ($diff.Count -ne $expected.Count -or @(Compare-Object $expected $diff -CaseSensitive).Count) { throw 'Unexpected product diff' }
+          if ((Get-FileHash -LiteralPath Cargo.lock).Hash -ne 'AE8718057B8334355FF3D90E7E4EC4B146405A04EF2ACF08A4FB08F8C0301A95') { throw 'Wrong Cargo lock' }
+          git diff --check 'HEAD~2' HEAD
           if ($LASTEXITCODE) { throw 'Invalid diff' }
           if (git status --porcelain) { throw 'Source checkout is dirty' }
           if ($env:RUNNER_ARCH -ne 'X64') { throw 'Expected GitHub-hosted Windows x64' }
@@ -64,6 +67,6 @@ jobs:
           if ($LASTEXITCODE) { throw 'Upstream checks failed' }
       - name: Verify tracked source remained unchanged
         run: |
-          if ((git rev-parse HEAD) -ne '80565669d4fc8386c6743f33c2e52ecf2a97afbf') { throw 'HEAD changed during qualification' }
+          if ((git rev-parse HEAD) -ne 'a32d22a038bafb216b8465d81254b82544b0310c') { throw 'HEAD changed during qualification' }
           git diff --exit-code HEAD --
           if ($LASTEXITCODE) { throw 'Build/test altered tracked source' }
